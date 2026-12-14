@@ -1,6 +1,6 @@
 [package]
 name = "frame"
-description = "Frame: a reading tab (empty themed window in this tracer)."
+description = "Frame: an Explorer-like reader for Crewboard's Library (tracer: one document, Original / 한국어)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,6 +10,21 @@ publish.workspace = true
 native-ds = { workspace = true }
 native-core = { workspace = true }
 gpui-kit = { workspace = true }
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+native-core = { workspace = true, features = ["test-support"] }
+serde_json = { workspace = true }
+
+[[test]]
+name = "shots"
+path = "tests/shots.rs"
+harness = false
+
+[[test]]
+name = "perf"
+path = "tests/perf.rs"
+harness = false
 
 [lints]
 workspace = true
