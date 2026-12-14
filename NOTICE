@@ -1,0 +1,12 @@
+native-apps
+Copyright 2026 unclejobs-ai
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project builds on:
+- gpui (Zed Industries), gpui-fast, gpui-kit, gpui-component — Apache-2.0.
+- Design tokens in crates/ds/src/generated.rs are generated from Crewboard's
+  own tokens.css / motion.ts (same owner) by scripts/gen-tokens.py.
+
+No third-party source files are copied into this repository; dependencies are
+pulled from crates.io under their own licences (see Cargo.lock, deny.toml).
