@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/ds", "crates/core", "crates/folio-runner", "apps/inkwake", "apps/frame", "apps/folio"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/unclejobs-ai/native-apps"
+publish = false
+
+[workspace.dependencies]
+gpui-kit = { version = "0.13.0", features = ["gpui-fast"] }
+gpui_platform = { package = "gpui-fast-platform", version = "0.1.22", default-features = false, features = ["font-kit"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = { version = "3", default-features = false, features = ["json"] }
+url = "2"
+log = "0.4"
+native-ds = { path = "crates/ds" }
+native-core = { path = "crates/core" }
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"
+allow_attributes_without_reason = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+await_holding_lock = "deny"
+fn_params_excessive_bools = "deny"
+dbg_macro = "deny"
+todo = "warn"
+
+[profile.dev.package.taffy]
+opt-level = 3
+
+[profile.release]
+lto = false
+codegen-units = 16

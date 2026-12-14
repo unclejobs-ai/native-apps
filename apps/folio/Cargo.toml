@@ -1,0 +1,15 @@
+[package]
+name = "folio"
+description = "Folio: runnable blocks inside a note (empty themed window in this tracer)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+native-ds = { workspace = true }
+native-core = { workspace = true }
+gpui-kit = { workspace = true }
+
+[lints]
+workspace = true

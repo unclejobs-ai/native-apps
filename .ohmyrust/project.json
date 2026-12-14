@@ -1,0 +1,7 @@
+{
+  "kind": "workspace",
+  "name": "native-apps",
+  "lints": "beautiful-rust",
+  "gui": "gpui-kit 0.13 (gpui-fast 0.1.22)",
+  "created_at": "2026-12-14T13:02:28.438Z"
+}

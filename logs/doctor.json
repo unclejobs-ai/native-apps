@@ -1,0 +1,156 @@
+{
+  "status": "ok",
+  "exit_code": 0,
+  "core": {
+    "rustc": {
+      "installed": true,
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)"
+    },
+    "cargo": {
+      "installed": true,
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)"
+    },
+    "rustfmt": {
+      "installed": true,
+      "version": "rustfmt 1.11.0"
+    },
+    "clippy": {
+      "installed": true,
+      "version": "clippy 0.1.100"
+    }
+  },
+  "tooling": {
+    "build_and_cache": {
+      "kache": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_gc": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_steward": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_hakari": {
+        "installed": false,
+        "version": null
+      },
+      "sccache": {
+        "installed": false,
+        "version": null
+      },
+      "mold": {
+        "installed": false,
+        "version": null
+      },
+      "lld": {
+        "installed": false,
+        "version": null
+      }
+    },
+    "fast_iteration": {
+      "blaze": {
+        "installed": false,
+        "version": null
+      },
+      "relax": {
+        "installed": false,
+        "version": null
+      },
+      "bacon": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_nextest": {
+        "installed": true,
+        "version": "cargo-nextest 0.9.152"
+      },
+      "just": {
+        "installed": true,
+        "version": "just 1.59.0"
+      }
+    },
+    "quality_and_security": {
+      "cargo_deny": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_audit": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_machete": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_llvm_cov": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_mutants": {
+        "installed": false,
+        "version": null
+      },
+      "cargo_semver_checks": {
+        "installed": false,
+        "version": null
+      }
+    },
+    "porting": {
+      "rust_anything": {
+        "installed": false,
+        "version": null
+      },
+      "fast_anything": {
+        "installed": false,
+        "version": null
+      }
+    }
+  },
+  "project": {
+    "cwd": "/Users/unclejobs/project/native-apps",
+    "is_rust_project": false,
+    "is_workspace": false,
+    "tokio_full_in_lib": false,
+    "has_cargo_lock": true,
+    "has_rust_toolchain": false,
+    "has_clippy_toml": true,
+    "has_lints_section": false,
+    "has_deny_toml": true,
+    "has_justfile": true,
+    "ci_cache": null,
+    "project_memory": {
+      "kind": "workspace",
+      "name": "wsprev",
+      "lints": "beautiful-rust",
+      "gui": null,
+      "created_at": "2026-12-14T13:02:28.438Z"
+    },
+    "rustc_wrappers": [],
+    "rustc_wrapper_conflict": false
+  },
+  "blocking": [],
+  "degraded": [
+    "build_and_cache.kache",
+    "build_and_cache.cargo_gc",
+    "build_and_cache.cargo_steward",
+    "build_and_cache.cargo_hakari",
+    "build_and_cache.sccache",
+    "build_and_cache.mold",
+    "build_and_cache.lld",
+    "fast_iteration.blaze",
+    "fast_iteration.relax",
+    "fast_iteration.bacon",
+    "quality_and_security.cargo_deny",
+    "quality_and_security.cargo_audit",
+    "quality_and_security.cargo_machete",
+    "quality_and_security.cargo_llvm_cov",
+    "quality_and_security.cargo_mutants",
+    "quality_and_security.cargo_semver_checks",
+    "porting.rust_anything",
+    "porting.fast_anything"
+  ],
+  "recommendations": []
+}
