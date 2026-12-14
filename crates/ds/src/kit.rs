@@ -63,7 +63,10 @@ pub fn theme_config(theme: &AppTheme, mode: Mode) -> Value {
         ("scrollbar.thumb.hover.background", p.ink3.alpha(0x8C)),
         ("window.border", p.ground),
     ];
-    let colors: serde_json::Map<String, Value> = colors.iter().map(|(k, v)| ((*k).to_owned(), Value::String(v.css()))).collect();
+    let colors: serde_json::Map<String, Value> = colors
+        .iter()
+        .map(|(k, v)| ((*k).to_owned(), Value::String(v.css())))
+        .collect();
     json!({
         "name": format!("{} {}", theme.name, if mode == Mode::Dark { "Dark" } else { "Light" }),
         "mode": if mode == Mode::Dark { "dark" } else { "light" },
@@ -75,7 +78,11 @@ pub fn theme_config(theme: &AppTheme, mode: Mode) -> Value {
     })
 }
 
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "radii are small positive whole pixels")]
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "radii are small positive whole pixels"
+)]
 fn radius(px: f32) -> usize {
     px.round() as usize
 }
@@ -114,8 +121,15 @@ mod tests {
                 let value = theme_config(theme, mode);
                 let parsed: ThemeConfig = serde_json::from_value(value.clone()).unwrap();
                 let back = serde_json::to_value(&parsed).unwrap();
-                assert_eq!(back["colors"]["background"], value["colors"]["background"], "{}", theme.id);
-                assert_eq!(back["colors"]["primary.background"], value["colors"]["primary.background"]);
+                assert_eq!(
+                    back["colors"]["background"], value["colors"]["background"],
+                    "{}",
+                    theme.id
+                );
+                assert_eq!(
+                    back["colors"]["primary.background"],
+                    value["colors"]["primary.background"]
+                );
                 assert_eq!(back["radius"], value["radius"]);
             }
         }

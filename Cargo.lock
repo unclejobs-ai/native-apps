@@ -2010,6 +2010,7 @@ dependencies = [
  "gpui-kit",
  "native-core",
  "native-ds",
+ "serde_json",
 ]
 
 [[package]]

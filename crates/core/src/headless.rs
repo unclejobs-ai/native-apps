@@ -4,8 +4,8 @@
 use std::path::Path;
 
 use gpui_kit::{
-    AnyWindowHandle, App, Bounds, Entity, HeadlessAppContext, Render, Window, WindowBounds, WindowOptions, assets::Assets, px,
-    size,
+    AnyWindowHandle, App, Bounds, Entity, HeadlessAppContext, Render, Window, WindowBounds,
+    WindowOptions, assets::Assets, px, size,
 };
 use native_ds::{AppTheme, Mode};
 
@@ -32,11 +32,15 @@ pub fn open<V: Render + 'static>(
     (w, h): (f32, f32),
     build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
 ) -> anyhow_like::Result<(AnyWindowHandle, Entity<V>)> {
-    cx.update(|cx| native_ds::install(theme, mode, cx)).map_err(|e| e.to_string())?;
+    cx.update(|cx| native_ds::install(theme, mode, cx))
+        .map_err(|e| e.to_string())?;
     let opening = cx.update(|cx| {
         gpui_kit::open_window(
             WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(Bounds { origin: Default::default(), size: size(px(w), px(h)) })),
+                window_bounds: Some(WindowBounds::Windowed(Bounds {
+                    origin: Default::default(),
+                    size: size(px(w), px(h)),
+                })),
                 focus: false,
                 show: false,
                 ..Default::default()
@@ -46,7 +50,9 @@ pub fn open<V: Render + 'static>(
         )
     });
     cx.run_until_parked();
-    ready(opening).ok_or("window still opening")?.map_err(|e| e.to_string())
+    ready(opening)
+        .ok_or("window still opening")?
+        .map_err(|e| e.to_string())
 }
 
 /// Lay out and paint one frame (CPU).
@@ -65,7 +71,10 @@ pub fn draw(cx: &mut HeadlessAppContext, handle: AnyWindowHandle) -> anyhow_like
 ///
 /// # Errors
 /// When the window is gone or the renderer fails.
-pub fn render(cx: &mut HeadlessAppContext, handle: AnyWindowHandle) -> anyhow_like::Result<image::RgbaImage> {
+pub fn render(
+    cx: &mut HeadlessAppContext,
+    handle: AnyWindowHandle,
+) -> anyhow_like::Result<image::RgbaImage> {
     draw(cx, handle)?;
     cx.capture_screenshot(handle).map_err(|e| e.to_string())
 }
@@ -74,7 +83,11 @@ pub fn render(cx: &mut HeadlessAppContext, handle: AnyWindowHandle) -> anyhow_li
 ///
 /// # Errors
 /// When rendering or writing fails.
-pub fn capture_png(cx: &mut HeadlessAppContext, handle: AnyWindowHandle, path: &Path) -> anyhow_like::Result<(u32, u32)> {
+pub fn capture_png(
+    cx: &mut HeadlessAppContext,
+    handle: AnyWindowHandle,
+    path: &Path,
+) -> anyhow_like::Result<(u32, u32)> {
     let image = render(cx, handle)?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -86,7 +99,10 @@ pub fn capture_png(cx: &mut HeadlessAppContext, handle: AnyWindowHandle, path: &
 fn ready<T: 'static>(task: gpui_kit::Task<T>) -> Option<T> {
     use std::future::Future as _;
     let mut task = std::pin::pin!(task);
-    match task.as_mut().poll(&mut std::task::Context::from_waker(std::task::Waker::noop())) {
+    match task
+        .as_mut()
+        .poll(&mut std::task::Context::from_waker(std::task::Waker::noop()))
+    {
         std::task::Poll::Ready(v) => Some(v),
         std::task::Poll::Pending => None,
     }

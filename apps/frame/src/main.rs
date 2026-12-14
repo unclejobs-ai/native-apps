@@ -11,7 +11,9 @@ use native_core::{
 };
 
 fn main() {
-    let settings = default_path(SPEC.title).map(|p| Settings::load(&p)).unwrap_or_default();
+    let settings = default_path(SPEC.title)
+        .map(|p| Settings::load(&p))
+        .unwrap_or_default();
     let doc_id = std::env::args()
         .nth(1)
         .map(|arg| match deeplink::parse(&arg) {
@@ -26,7 +28,9 @@ fn main() {
         })
         .or_else(|| settings.last_doc.clone())
         .unwrap_or_default();
-    let token = keychain::read_token().map_err(|e| eprintln!("frame: {e}")).ok();
+    let token = keychain::read_token()
+        .map_err(|e| eprintln!("frame: {e}"))
+        .ok();
     let client = Client::new(settings.crewboard_url.clone(), token);
     shell::run(SPEC, settings.appearance, move |mode, window, cx| {
         cx.new(|cx| FrameView::new(SPEC.theme, mode, client, doc_id, window, cx))

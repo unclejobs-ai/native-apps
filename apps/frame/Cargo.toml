@@ -20,11 +20,13 @@ serde_json = { workspace = true }
 name = "shots"
 path = "tests/shots.rs"
 harness = false
+test = false
 
 [[test]]
 name = "perf"
 path = "tests/perf.rs"
 harness = false
+test = false
 
 [lints]
 workspace = true

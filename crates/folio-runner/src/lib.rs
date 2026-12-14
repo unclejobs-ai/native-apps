@@ -46,7 +46,11 @@ mod tests {
 
     #[test]
     fn stub_says_it_is_not_built() {
-        let request = Run { lang: Lang::Shell, source: "echo hi".into(), timeout_ms: 1000 };
+        let request = Run {
+            lang: Lang::Shell,
+            source: "echo hi".into(),
+            timeout_ms: 1000,
+        };
         assert_eq!(run(&request), Err(RunError::NotBuilt));
     }
 }

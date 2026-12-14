@@ -8,4 +8,9 @@ pub mod view;
 use native_core::shell::AppSpec;
 
 /// The window Frame opens.
-pub const SPEC: AppSpec = AppSpec { theme: &native_ds::FRAME, title: "Frame", width: 1280.0, height: 800.0 };
+pub const SPEC: AppSpec = AppSpec {
+    theme: &native_ds::FRAME,
+    title: "Frame",
+    width: 1280.0,
+    height: 800.0,
+};

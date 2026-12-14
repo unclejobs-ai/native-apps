@@ -29,9 +29,21 @@ pub fn sample_doc_with_body(body: &str) -> LibraryDoc {
         body: body.into(),
         truncated: false,
         headings: vec![
-            Heading { level: 1, text: "How Frame reads".into(), slug: "how-frame-reads".into() },
-            Heading { level: 2, text: "Original and Korean".into(), slug: "original-and-korean".into() },
-            Heading { level: 2, text: "Clips".into(), slug: "clips".into() },
+            Heading {
+                level: 1,
+                text: "How Frame reads".into(),
+                slug: "how-frame-reads".into(),
+            },
+            Heading {
+                level: 2,
+                text: "Original and Korean".into(),
+                slug: "original-and-korean".into(),
+            },
+            Heading {
+                level: 2,
+                text: "Clips".into(),
+                slug: "clips".into(),
+            },
         ],
     }
 }
@@ -52,7 +64,10 @@ impl MockCrewboard {
     }
 
     /// Serve `doc` as `doc-1` behind `token`.
-    #[allow(clippy::unwrap_used, reason = "test support: a failed bind should stop the test")]
+    #[allow(
+        clippy::unwrap_used,
+        reason = "test support: a failed bind should stop the test"
+    )]
     pub fn start_with(token: &str, doc: LibraryDoc) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -75,12 +90,17 @@ impl MockCrewboard {
 
     /// How many requests reached `path`.
     pub fn hits(&self, path: &str) -> usize {
-        self.hits.lock().map(|h| h.get(path).copied().unwrap_or(0)).unwrap_or(0)
+        self.hits
+            .lock()
+            .map(|h| h.get(path).copied().unwrap_or(0))
+            .unwrap_or(0)
     }
 }
 
 fn serve(stream: TcpStream, token: &str, doc: &LibraryDoc, hits: &Mutex<HashMap<String, usize>>) {
-    let Ok(read_half) = stream.try_clone() else { return };
+    let Ok(read_half) = stream.try_clone() else {
+        return;
+    };
     let mut reader = BufReader::new(read_half);
     let mut line = String::new();
     if reader.read_line(&mut line).is_err() {
@@ -130,7 +150,10 @@ fn serve(stream: TcpStream, token: &str, doc: &LibraryDoc, hits: &Mutex<HashMap<
                     .collect()
             })
             .unwrap_or_default();
-        (200, serde_json::json!({ "target_lang": lang, "model": "mock", "route": "mock", "results": results }))
+        (
+            200,
+            serde_json::json!({ "target_lang": lang, "model": "mock", "route": "mock", "results": results }),
+        )
     } else {
         (404, serde_json::json!({ "error": "no route" }))
     };
@@ -148,12 +171,24 @@ fn serve(stream: TcpStream, token: &str, doc: &LibraryDoc, hits: &Mutex<HashMap<
 fn korean(text: &str, lang: &str) -> String {
     let known = [
         ("# How Frame reads", "# Frame이 읽는 법"),
-        ("Frame opens one Library item from Crewboard and sets it as native text in a 680 column. Nothing is rendered in a web view.", "Frame은 크루보드 라이브러리 항목 하나를 열어 680 너비 단에 네이티브 글로 놓습니다. 웹 보기로 그리는 것은 없습니다."),
+        (
+            "Frame opens one Library item from Crewboard and sets it as native text in a 680 column. Nothing is rendered in a web view.",
+            "Frame은 크루보드 라이브러리 항목 하나를 열어 680 너비 단에 네이티브 글로 놓습니다. 웹 보기로 그리는 것은 없습니다.",
+        ),
         ("## Original and Korean", "## 원문과 한국어"),
-        ("The toggle in the head swaps each paragraph in place. 한국어 문단은 같은 자리에서 바뀝니다.", "머리줄의 전환은 문단마다 제자리에서 바꿉니다. 한국어 문단은 같은 자리에서 바뀝니다."),
-        ("- Headings keep three sizes.\n- Lists and code stay native.", "- 제목은 세 크기를 지킵니다.\n- 목록과 코드는 네이티브 그대로입니다."),
+        (
+            "The toggle in the head swaps each paragraph in place. 한국어 문단은 같은 자리에서 바뀝니다.",
+            "머리줄의 전환은 문단마다 제자리에서 바꿉니다. 한국어 문단은 같은 자리에서 바뀝니다.",
+        ),
+        (
+            "- Headings keep three sizes.\n- Lists and code stay native.",
+            "- 제목은 세 크기를 지킵니다.\n- 목록과 코드는 네이티브 그대로입니다.",
+        ),
         ("## Clips", "## 클립"),
-        ("Select a passage to clip it into your notes.", "구절을 골라 노트에 클립하세요."),
+        (
+            "Select a passage to clip it into your notes.",
+            "구절을 골라 노트에 클립하세요.",
+        ),
     ];
     known
         .iter()

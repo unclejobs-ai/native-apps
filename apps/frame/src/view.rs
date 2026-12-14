@@ -9,8 +9,8 @@ use gpui_kit::component::tab::{Tab, TabBar};
 use gpui_kit::component::text::TextView;
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AnyElement, Context, Entity, ScrollHandle, SharedString, Subscription, Window, div, linear_color_stop, linear_gradient,
-    px,
+    AnyElement, Context, Entity, ScrollHandle, SharedString, Subscription, Window, div,
+    linear_color_stop, linear_gradient, px,
 };
 use native_core::api::{Client, LibraryDoc};
 use native_core::settings::Lang;
@@ -53,14 +53,27 @@ pub struct FrameView {
 
 impl FrameView {
     /// Open `doc_id` from Crewboard through `client`.
-    pub fn new(theme: &'static AppTheme, mode: Mode, client: Client, doc_id: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        theme: &'static AppTheme,
+        mode: Mode,
+        client: Client,
+        doc_id: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut view = Self::blank(theme, mode, Some(client), doc_id, Load::Loading, window, cx);
         view.reload(cx);
         view
     }
 
     /// A view with `doc` already in hand (off-screen shots and perf runs).
-    pub fn with_doc(theme: &'static AppTheme, mode: Mode, doc: LibraryDoc, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn with_doc(
+        theme: &'static AppTheme,
+        mode: Mode,
+        doc: LibraryDoc,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let id = doc.doc.id.clone();
         Self::blank(theme, mode, None, id, Load::Ready(doc), window, cx)
     }
@@ -96,7 +109,9 @@ impl FrameView {
 
     /// Fetch the document again.
     pub fn reload(&mut self, cx: &mut Context<Self>) {
-        let Some(client) = self.client.clone() else { return };
+        let Some(client) = self.client.clone() else {
+            return;
+        };
         let id = self.doc_id.clone();
         self.load = Load::Loading;
         self.korean = Korean::None;
@@ -127,7 +142,9 @@ impl FrameView {
     }
 
     fn translate(&mut self, cx: &mut Context<Self>) {
-        let (Some(client), Load::Ready(loaded)) = (self.client.clone(), &self.load) else { return };
+        let (Some(client), Load::Ready(loaded)) = (self.client.clone(), &self.load) else {
+            return;
+        };
         let parts = doc::parts(&loaded.body);
         let blocks = doc::blocks(&parts);
         self.korean = Korean::Working;
@@ -175,7 +192,9 @@ impl FrameView {
 
     /// The body on screen: Korean when chosen and ready, else the original.
     pub fn shown_body(&self) -> Option<&str> {
-        let Load::Ready(loaded) = &self.load else { return None };
+        let Load::Ready(loaded) = &self.load else {
+            return None;
+        };
         match (&self.lang, &self.korean) {
             (Lang::Ko, Korean::Ready(ko)) => Some(ko),
             _ => Some(&loaded.body),
@@ -201,21 +220,29 @@ impl FrameView {
             Load::Loading => "Loading…".into(),
             Load::Failed(_) => self.doc_id.clone().into(),
         };
-        let rows = self.visible_outline(cx).into_iter().enumerate().map(move |(i, e)| {
-            let indent = base::SPACE_1H + base::SPACE_1H * f32::from(e.level.saturating_sub(1));
-            div()
-                .id(("outline", i))
-                .h(px(m.row_h))
-                .pl(px(indent))
-                .pr(px(base::SPACE_1))
-                .flex()
-                .items_center()
-                .rounded(px(m.row_radius))
-                .text_size(px(base::ROW.size))
-                .text_color(if e.level == 1 { p.ink2.hsla() } else { p.ink3.hsla() })
-                .hover(move |s| s.bg(p.hair.hsla()))
-                .child(div().truncate().child(e.text))
-        });
+        let rows = self
+            .visible_outline(cx)
+            .into_iter()
+            .enumerate()
+            .map(move |(i, e)| {
+                let indent = base::SPACE_1H + base::SPACE_1H * f32::from(e.level.saturating_sub(1));
+                div()
+                    .id(("outline", i))
+                    .h(px(m.row_h))
+                    .pl(px(indent))
+                    .pr(px(base::SPACE_1))
+                    .flex()
+                    .items_center()
+                    .rounded(px(m.row_radius))
+                    .text_size(px(base::ROW.size))
+                    .text_color(if e.level == 1 {
+                        p.ink2.hsla()
+                    } else {
+                        p.ink3.hsla()
+                    })
+                    .hover(move |s| s.bg(p.hair.hsla()))
+                    .child(div().truncate().child(e.text))
+            });
         div()
             .w(px(m.left_list))
             .h_full()
@@ -223,7 +250,11 @@ impl FrameView {
             .flex_col()
             .gap(px(base::SPACE_0H))
             .px(px(base::SPACE_1))
-            .child(div().h(px(m.control_h)).child(Input::new(&self.search).cleanable(true)))
+            .child(
+                div()
+                    .h(px(m.control_h))
+                    .child(Input::new(&self.search).cleanable(true)),
+            )
             .child(
                 div()
                     .mt(px(base::SPACE_1H))
@@ -254,7 +285,11 @@ impl FrameView {
         let p = *self.palette();
         let m = self.theme.metrics;
         let path = match &self.load {
-            Load::Ready(d) => format!("{} › {}", d.doc.root_label, d.doc.rel_path.replace('/', " › ")),
+            Load::Ready(d) => format!(
+                "{} › {}",
+                d.doc.root_label,
+                d.doc.rel_path.replace('/', " › ")
+            ),
             _ => self.doc_id.clone(),
         };
         let selected = usize::from(self.lang == Lang::Ko);
@@ -273,16 +308,25 @@ impl FrameView {
             .flex()
             .items_center()
             .justify_between()
-            .child(div().truncate().text_size(px(base::ROW.size)).text_color(p.ink3.hsla()).child(path))
+            .child(
+                div()
+                    .truncate()
+                    .text_size(px(base::ROW.size))
+                    .text_color(p.ink3.hsla())
+                    .child(path),
+            )
             .child(
                 div()
                     .flex()
                     .items_center()
                     .gap(px(base::SPACE_1))
-                    .when(self.korean == Korean::Working, |d| d.child(Spinner::new().color(p.accent.hsla())))
-                    .when(matches!(self.korean, Korean::Failed(_)) && self.lang == Lang::Ko, |d| {
-                        d.child(div().size(px(base::DOT)).rounded_full().bg(p.danger.hsla()))
+                    .when(self.korean == Korean::Working, |d| {
+                        d.child(Spinner::new().color(p.accent.hsla()))
                     })
+                    .when(
+                        matches!(self.korean, Korean::Failed(_)) && self.lang == Lang::Ko,
+                        |d| d.child(div().size(px(base::DOT)).rounded_full().bg(p.danger.hsla())),
+                    )
                     .child(toggle),
             )
             .into_any_element()
@@ -298,13 +342,16 @@ impl FrameView {
             .w_full()
             .rounded(px(m.card_radius))
             .overflow_hidden()
-            .bg(linear_gradient(100., linear_color_stop(p.mesh[0].hsla(), 0.), linear_color_stop(p.mesh[1].hsla(), 1.)))
-            .child(
-                div()
-                    .absolute()
-                    .inset_0()
-                    .bg(linear_gradient(200., linear_color_stop(p.mesh[2].hsla(), 0.), linear_color_stop(clear, 0.7))),
-            )
+            .bg(linear_gradient(
+                100.,
+                linear_color_stop(p.mesh[0].hsla(), 0.),
+                linear_color_stop(p.mesh[1].hsla(), 1.),
+            ))
+            .child(div().absolute().inset_0().bg(linear_gradient(
+                200.,
+                linear_color_stop(p.mesh[2].hsla(), 0.),
+                linear_color_stop(clear, 0.7),
+            )))
             .into_any_element()
     }
 
@@ -317,9 +364,19 @@ impl FrameView {
                 .flex()
                 .flex_col()
                 .gap(px(base::SPACE_1H))
-                .children([0.55_f32, 0.95, 0.9, 0.7].into_iter().enumerate().map(|(i, w)| {
-                    div().id(("skeleton", i)).h(px(base::BODY.size)).w(gpui_kit::relative(w)).rounded(px(m.row_radius)).bg(p.card.hsla())
-                }))
+                .children(
+                    [0.55_f32, 0.95, 0.9, 0.7]
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, w)| {
+                            div()
+                                .id(("skeleton", i))
+                                .h(px(base::BODY.size))
+                                .w(gpui_kit::relative(w))
+                                .rounded(px(m.row_radius))
+                                .bg(p.card.hsla())
+                        }),
+                )
                 .into_any_element(),
             Load::Failed(message) => div()
                 .w(px(m.column))
@@ -327,12 +384,26 @@ impl FrameView {
                 .flex_col()
                 .items_start()
                 .gap(px(base::SPACE_1H))
-                .child(div().text_size(px(base::BODY.size)).text_color(p.danger.hsla()).child(message.clone()))
-                .child(Button::new("retry").primary().label("Retry").on_click(cx.listener(|this, _, _, cx| this.reload(cx))))
+                .child(
+                    div()
+                        .text_size(px(base::BODY.size))
+                        .text_color(p.danger.hsla())
+                        .child(message.clone()),
+                )
+                .child(
+                    Button::new("retry")
+                        .primary()
+                        .label("Retry")
+                        .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
+                )
                 .into_any_element(),
             Load::Ready(_) => {
                 let body = self.shown_body().unwrap_or_default().to_owned();
-                let id = if self.lang == Lang::Ko { "doc-ko" } else { "doc-original" };
+                let id = if self.lang == Lang::Ko {
+                    "doc-ko"
+                } else {
+                    "doc-original"
+                };
                 div()
                     .w(px(m.column))
                     .flex()
@@ -381,7 +452,15 @@ impl Render for FrameView {
                             .flex_1()
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
-                            .child(div().w_full().flex().justify_center().pt(px(base::SPACE_1)).pb(px(base::SPACE_5)).child(self.body(cx))),
+                            .child(
+                                div()
+                                    .w_full()
+                                    .flex()
+                                    .justify_center()
+                                    .pt(px(base::SPACE_1))
+                                    .pb(px(base::SPACE_5))
+                                    .child(self.body(cx)),
+                            ),
                     ),
             )
     }

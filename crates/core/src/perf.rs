@@ -23,7 +23,12 @@ pub fn percentile(samples: &[f64], pct: f64) -> f64 {
     }
     let mut v = samples.to_vec();
     v.sort_by(f64::total_cmp);
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss, reason = "rank of a small sample")]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "rank of a small sample"
+    )]
     let rank = ((pct / 100.0) * (v.len() as f64 - 1.0)).round() as usize;
     v[rank.min(v.len() - 1)]
 }
@@ -44,7 +49,10 @@ pub fn median(runs: &[f64]) -> f64 {
 
 /// Resident memory of `pid` in KiB, via `ps`.
 pub fn rss_kib(pid: u32) -> Option<u64> {
-    let out = Command::new("/bin/ps").args(["-o", "rss=", "-p", &pid.to_string()]).output().ok()?;
+    let out = Command::new("/bin/ps")
+        .args(["-o", "rss=", "-p", &pid.to_string()])
+        .output()
+        .ok()?;
     String::from_utf8(out.stdout).ok()?.trim().parse().ok()
 }
 
@@ -96,14 +104,18 @@ pub struct Row {
 
 /// Render rows as a Markdown table.
 pub fn table(rows: &[Row]) -> String {
-    let mut out = String::from("| Measure | Budget | Result (median of 3) | Verdict |\n|---|---|---|---|\n");
+    let mut out =
+        String::from("| Measure | Budget | Result (median of 3) | Verdict |\n|---|---|---|---|\n");
     for r in rows {
         let verdict = match r.pass {
             Some(true) => "PASS",
             Some(false) => "FAIL",
             None => "recorded",
         };
-        out.push_str(&format!("| {} | {} | {} | {} |\n", r.measure, r.budget, r.result, verdict));
+        out.push_str(&format!(
+            "| {} | {} | {} | {} |\n",
+            r.measure, r.budget, r.result, verdict
+        ));
     }
     out
 }

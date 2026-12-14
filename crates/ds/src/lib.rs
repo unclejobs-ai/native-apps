@@ -105,7 +105,11 @@ pub const FRAME: AppTheme = AppTheme {
         accent: Color::hex(0x5348C7),
         accent_ink: Color::hex(0x3E3499),
         accent_soft: Color::hex(0x5348C7).with_alpha(0.12),
-        mesh: [Color::hex(0xF2B8CF).with_alpha(0.35), Color::hex(0xB6C6F4).with_alpha(0.30), Color::hex(0xC9B6F2).with_alpha(0.28)],
+        mesh: [
+            Color::hex(0xF2B8CF).with_alpha(0.35),
+            Color::hex(0xB6C6F4).with_alpha(0.30),
+            Color::hex(0xC9B6F2).with_alpha(0.28),
+        ],
         ..base::QUIET_LIGHT
     },
     dark: Palette {
@@ -116,7 +120,11 @@ pub const FRAME: AppTheme = AppTheme {
         accent_fg: Color::hex(0x16161C),
         accent_ink: Color::hex(0xC3BBFA),
         accent_soft: Color::hex(0xA79CF5).with_alpha(0.15),
-        mesh: [Color::hex(0xB0577A).with_alpha(0.24), Color::hex(0x4F63A8).with_alpha(0.24), Color::hex(0x6E55B0).with_alpha(0.22)],
+        mesh: [
+            Color::hex(0xB0577A).with_alpha(0.24),
+            Color::hex(0x4F63A8).with_alpha(0.24),
+            Color::hex(0x6E55B0).with_alpha(0.22),
+        ],
         ..base::QUIET_DARK
     },
     metrics: Metrics {
@@ -157,7 +165,11 @@ pub const INKWAKE: AppTheme = AppTheme {
         warning: generated::light::STATUS_AMBER,
         danger: Color::hex(0x983F30),
         info: generated::light::STATUS_COBALT,
-        mesh: [Color::hex(0xEDF3EE), Color::hex(0xF6E6DB), Color::hex(0xF5F2EB)],
+        mesh: [
+            Color::hex(0xEDF3EE),
+            Color::hex(0xF6E6DB),
+            Color::hex(0xF5F2EB),
+        ],
     },
     dark: Palette {
         ground: Color::hex(0x151412),
@@ -177,7 +189,11 @@ pub const INKWAKE: AppTheme = AppTheme {
         warning: Color::hex(0xE0B45C),
         danger: Color::hex(0xFFA99D),
         info: Color::hex(0x8FB1E2),
-        mesh: [Color::hex(0x222B27), Color::hex(0x3A2C25), Color::hex(0x272522)],
+        mesh: [
+            Color::hex(0x222B27),
+            Color::hex(0x3A2C25),
+            Color::hex(0x272522),
+        ],
     },
     metrics: Metrics {
         control_h: 32.0,
@@ -240,10 +256,22 @@ mod tests {
                 let p = theme.palette(mode);
                 let id = theme.id;
                 assert!(p.ink.contrast(p.panel) >= 4.5, "{id} {mode:?} ink");
-                assert!(p.ink3.contrast(p.panel) >= 4.5, "{id} {mode:?} ink3 on panel");
-                assert!(p.ink3.contrast(p.ground) >= 4.5, "{id} {mode:?} ink3 on ground");
-                assert!(p.accent_fg.contrast(p.accent) >= 4.5, "{id} {mode:?} primary button text");
-                assert!(p.accent.contrast(p.panel) >= 3.0, "{id} {mode:?} focus ring");
+                assert!(
+                    p.ink3.contrast(p.panel) >= 4.5,
+                    "{id} {mode:?} ink3 on panel"
+                );
+                assert!(
+                    p.ink3.contrast(p.ground) >= 4.5,
+                    "{id} {mode:?} ink3 on ground"
+                );
+                assert!(
+                    p.accent_fg.contrast(p.accent) >= 4.5,
+                    "{id} {mode:?} primary button text"
+                );
+                assert!(
+                    p.accent.contrast(p.panel) >= 3.0,
+                    "{id} {mode:?} focus ring"
+                );
             }
         }
     }
@@ -254,8 +282,16 @@ mod tests {
             for b in &ALL[i + 1..] {
                 assert_ne!(a.light.accent, b.light.accent, "{} vs {}", a.id, b.id);
                 assert_ne!(a.dark.accent, b.dark.accent, "{} vs {}", a.id, b.id);
-                assert_ne!(a.metrics.control_h, b.metrics.control_h, "{} vs {}", a.id, b.id);
-                assert_ne!(a.metrics.control_radius, b.metrics.control_radius, "{} vs {}", a.id, b.id);
+                assert_ne!(
+                    a.metrics.control_h, b.metrics.control_h,
+                    "{} vs {}",
+                    a.id, b.id
+                );
+                assert_ne!(
+                    a.metrics.control_radius, b.metrics.control_radius,
+                    "{} vs {}",
+                    a.id, b.id
+                );
             }
         }
     }
@@ -264,7 +300,10 @@ mod tests {
     fn settled_shell_sizes_hold() {
         for theme in ALL {
             let m = theme.metrics;
-            assert_eq!((m.panel_radius, m.card_radius, m.row_radius), (20.0, 14.0, 10.0));
+            assert_eq!(
+                (m.panel_radius, m.card_radius, m.row_radius),
+                (20.0, 14.0, 10.0)
+            );
             assert_eq!((m.title_row, m.left_list, m.column), (48.0, 240.0, 680.0));
             assert!(m.panel_radius > m.card_radius && m.card_radius > m.row_radius);
         }

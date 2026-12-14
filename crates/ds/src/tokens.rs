@@ -22,7 +22,11 @@ impl Color {
     }
 
     /// The same colour at another alpha (0.0–1.0), as CSS `rgb(… / a)` writes it.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "alpha is clamped to 0..=255 first")]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "alpha is clamped to 0..=255 first"
+    )]
     pub const fn with_alpha(self, alpha: f32) -> Self {
         let byte = (alpha * 255.0 + 0.5).clamp(0.0, 255.0) as u8;
         self.alpha(byte)
@@ -51,7 +55,11 @@ impl Color {
         let a = f64::from(a) / 255.0;
         let mix = |top: u8, bottom: u8| -> u32 {
             let v = f64::from(top).mul_add(a, f64::from(bottom) * (1.0 - a));
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 0..=255")]
+            #[allow(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "clamped to 0..=255"
+            )]
             let byte = v.round().clamp(0.0, 255.0) as u32;
             byte
         };
@@ -63,7 +71,11 @@ impl Color {
         let [r, g, b, _] = self.channels();
         let linear = |v: u8| {
             let c = f64::from(v) / 255.0;
-            if c <= 0.040_45 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+            if c <= 0.040_45 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
         };
         0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
     }
@@ -116,6 +128,11 @@ mod tests {
         assert_eq!(Color::hex(0xAD5A30).alpha(0x1F).css(), "#AD5A301F");
         assert_eq!(Color::hex(0xAD5A30).with_alpha(0.12).css(), "#AD5A301F");
         assert!((Color::hex(0xFFFFFF).contrast(Color::hex(0x000000)) - 21.0).abs() < 1e-9);
-        assert_eq!(Color::hex(0xAD5A30).with_alpha(0.12).over(Color::hex(0xFFFFFF)), Color::hex(0xF7EEEA));
+        assert_eq!(
+            Color::hex(0xAD5A30)
+                .with_alpha(0.12)
+                .over(Color::hex(0xFFFFFF)),
+            Color::hex(0xF5EBE6)
+        );
     }
 }

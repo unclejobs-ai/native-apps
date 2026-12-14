@@ -109,7 +109,11 @@ impl Client {
             .http_status_as_error(false)
             .build()
             .into();
-        Self { base: base.into().trim_end_matches('/').to_owned(), token, agent }
+        Self {
+            base: base.into().trim_end_matches('/').to_owned(),
+            token,
+            agent,
+        }
     }
 
     pub fn base(&self) -> &str {
@@ -139,7 +143,10 @@ impl Client {
         if let Some(token) = &self.token {
             request = request.header(TOKEN_HEADER, token.expose());
         }
-        decode(request.send_json(TranslateRequest { target_lang, blocks }))
+        decode(request.send_json(TranslateRequest {
+            target_lang,
+            blocks,
+        }))
     }
 }
 
@@ -148,7 +155,10 @@ fn decode<T: serde::de::DeserializeOwned>(
 ) -> Result<T, ApiError> {
     let mut response = result.map_err(|e| ApiError::Transport(e.to_string()))?;
     match response.status().as_u16() {
-        200..=299 => response.body_mut().read_json::<T>().map_err(|e| ApiError::Decode(e.to_string())),
+        200..=299 => response
+            .body_mut()
+            .read_json::<T>()
+            .map_err(|e| ApiError::Decode(e.to_string())),
         401 | 403 => Err(ApiError::Unauthorized),
         404 => Err(ApiError::NotFound),
         code => Err(ApiError::Status(code)),
@@ -182,7 +192,16 @@ mod tests {
     fn translates_blocks_in_order() {
         let server = MockCrewboard::start("secret");
         let client = Client::new(server.base(), Some(Token::new("secret")));
-        let blocks = [Block { id: "0".into(), text: "Hello".into() }, Block { id: "1".into(), text: "World".into() }];
+        let blocks = [
+            Block {
+                id: "0".into(),
+                text: "Hello".into(),
+            },
+            Block {
+                id: "1".into(),
+                text: "World".into(),
+            },
+        ];
         let t = client.translate("ko", &blocks).unwrap();
         assert_eq!(t.results.len(), 2);
         assert_eq!(t.results[0].text, "[ko] Hello");
@@ -191,7 +210,10 @@ mod tests {
     #[test]
     fn unreachable_server_is_a_transport_error() {
         let client = Client::new("http://127.0.0.1:9", None);
-        assert!(matches!(client.library_doc("x"), Err(ApiError::Transport(_))));
+        assert!(matches!(
+            client.library_doc("x"),
+            Err(ApiError::Transport(_))
+        ));
     }
 
     #[test]

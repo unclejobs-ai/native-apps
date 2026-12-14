@@ -53,7 +53,11 @@ pub fn parse(link: &str) -> Result<DeepLink, LinkError> {
     let action = match (app, host) {
         (_, "doc") if !tail.is_empty() && !tail.contains('/') => Action::OpenDoc(tail.to_owned()),
         (AppId::Frame, "open") => {
-            let target = url.query_pairs().find(|(k, _)| k == "url").map(|(_, v)| v.into_owned()).ok_or_else(unsupported)?;
+            let target = url
+                .query_pairs()
+                .find(|(k, _)| k == "url")
+                .map(|(_, v)| v.into_owned())
+                .ok_or_else(unsupported)?;
             let parsed = Url::parse(&target).map_err(|_| unsupported())?;
             if !matches!(parsed.scheme(), "https" | "http") {
                 return Err(unsupported());
@@ -72,11 +76,28 @@ mod tests {
 
     #[test]
     fn parses_each_scheme() {
-        assert_eq!(parse("frame://doc/abc123").unwrap(), DeepLink { app: AppId::Frame, action: Action::OpenDoc("abc123".into()) });
-        assert_eq!(parse("inkwake://doc/n-1").unwrap().action, Action::OpenDoc("n-1".into()));
-        assert_eq!(parse("folio://block/b9").unwrap(), DeepLink { app: AppId::Folio, action: Action::OpenBlock("b9".into()) });
         assert_eq!(
-            parse("frame://open?url=https%3A%2F%2Fexample.com%2Fa").unwrap().action,
+            parse("frame://doc/abc123").unwrap(),
+            DeepLink {
+                app: AppId::Frame,
+                action: Action::OpenDoc("abc123".into())
+            }
+        );
+        assert_eq!(
+            parse("inkwake://doc/n-1").unwrap().action,
+            Action::OpenDoc("n-1".into())
+        );
+        assert_eq!(
+            parse("folio://block/b9").unwrap(),
+            DeepLink {
+                app: AppId::Folio,
+                action: Action::OpenBlock("b9".into())
+            }
+        );
+        assert_eq!(
+            parse("frame://open?url=https%3A%2F%2Fexample.com%2Fa")
+                .unwrap()
+                .action,
             Action::OpenUrl("https://example.com/a".into())
         );
     }
@@ -84,10 +105,22 @@ mod tests {
     #[test]
     fn rejects_the_rest() {
         assert!(matches!(parse("https://x"), Err(LinkError::Scheme(_))));
-        assert!(matches!(parse("frame://open?url=file%3A%2F%2F%2Fetc%2Fpasswd"), Err(LinkError::Unsupported(_))));
-        assert!(matches!(parse("frame://doc/"), Err(LinkError::Unsupported(_))));
-        assert!(matches!(parse("frame://doc/a/b"), Err(LinkError::Unsupported(_))));
-        assert!(matches!(parse("inkwake://block/x"), Err(LinkError::Unsupported(_))));
+        assert!(matches!(
+            parse("frame://open?url=file%3A%2F%2F%2Fetc%2Fpasswd"),
+            Err(LinkError::Unsupported(_))
+        ));
+        assert!(matches!(
+            parse("frame://doc/"),
+            Err(LinkError::Unsupported(_))
+        ));
+        assert!(matches!(
+            parse("frame://doc/a/b"),
+            Err(LinkError::Unsupported(_))
+        ));
+        assert!(matches!(
+            parse("inkwake://block/x"),
+            Err(LinkError::Unsupported(_))
+        ));
         assert!(matches!(parse("not a link"), Err(LinkError::Malformed(_))));
     }
 }

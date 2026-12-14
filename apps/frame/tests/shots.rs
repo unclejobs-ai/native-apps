@@ -14,10 +14,15 @@ const KO: &str = "# Frame이 읽는 법\n\nFrame은 크루보드 라이브러리
 fn main() -> Result<(), String> {
     let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../shots");
     let mut cx = headless::context();
-    for (name, mode, korean) in [("frame-light", Mode::Light, false), ("frame-dark", Mode::Dark, false), ("frame-ko-dark", Mode::Dark, true)] {
-        let (window, view) = headless::open(&mut cx, &FRAME, mode, (1280., 800.), move |window, cx| {
-            cx.new(|cx| FrameView::with_doc(&FRAME, mode, sample_doc(), window, cx))
-        })?;
+    for (name, mode, korean) in [
+        ("frame-light", Mode::Light, false),
+        ("frame-dark", Mode::Dark, false),
+        ("frame-ko-dark", Mode::Dark, true),
+    ] {
+        let (window, view) =
+            headless::open(&mut cx, &FRAME, mode, (1280., 800.), move |window, cx| {
+                cx.new(|cx| FrameView::with_doc(&FRAME, mode, sample_doc(), window, cx))
+            })?;
         if korean {
             cx.update(|cx| view.update(cx, |v, cx| v.set_korean(KO.to_owned(), cx)));
         }
@@ -27,7 +32,8 @@ fn main() -> Result<(), String> {
         let path = out.join(format!("{name}.png"));
         let (w, h) = headless::capture_png(&mut cx, window, &path)?;
         println!("shot {} {w}x{h}", path.display());
-        cx.update_window(window, |_, window, _| window.remove_window()).map_err(|e| e.to_string())?;
+        cx.update_window(window, |_, window, _| window.remove_window())
+            .map_err(|e| e.to_string())?;
     }
     Ok(())
 }

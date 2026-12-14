@@ -1,6 +1,9 @@
 //! The app shell: one themed window per app.
 
-use gpui_kit::{App, Bounds, Entity, Render, TitlebarOptions, Window, WindowBounds, WindowOptions, assets::Assets, point, px, size};
+use gpui_kit::{
+    App, Bounds, Entity, Render, TitlebarOptions, Window, WindowBounds, WindowOptions,
+    assets::Assets, point, px, size,
+};
 use native_ds::{AppTheme, Mode};
 
 use crate::settings::Appearance;
@@ -15,12 +18,11 @@ pub struct AppSpec {
 }
 
 /// Resolve an appearance setting against the system's.
-pub fn mode_for(appearance: Appearance, system_dark: bool) -> Mode {
+pub fn mode_for(appearance: Appearance, system: Mode) -> Mode {
     match appearance {
         Appearance::Light => Mode::Light,
         Appearance::Dark => Mode::Dark,
-        Appearance::Auto if system_dark => Mode::Dark,
-        Appearance::Auto => Mode::Light,
+        Appearance::Auto => system,
     }
 }
 
@@ -31,7 +33,10 @@ pub fn window_options(spec: &AppSpec) -> WindowOptions {
             origin: point(px(64.), px(64.)),
             size: size(px(spec.width), px(spec.height)),
         })),
-        titlebar: Some(TitlebarOptions { title: Some(spec.title.into()), ..Default::default() }),
+        titlebar: Some(TitlebarOptions {
+            title: Some(spec.title.into()),
+            ..Default::default()
+        }),
         window_min_size: Some(size(px(720.), px(480.))),
         ..Default::default()
     }
@@ -53,8 +58,13 @@ pub fn run<V: Render + 'static>(
 ) {
     gpui_kit::application().with_assets(Assets).run(move |cx| {
         gpui_kit::init(cx);
-        let system_dark = matches!(cx.window_appearance(), gpui_kit::WindowAppearance::Dark | gpui_kit::WindowAppearance::VibrantDark);
-        let mode = mode_for(appearance, system_dark);
+        let system = match cx.window_appearance() {
+            gpui_kit::WindowAppearance::Dark | gpui_kit::WindowAppearance::VibrantDark => {
+                Mode::Dark
+            }
+            _ => Mode::Light,
+        };
+        let mode = mode_for(appearance, system);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -62,11 +72,13 @@ pub fn run<V: Render + 'static>(
         })
         .detach();
         theme(&spec, mode, cx);
-        let opening = gpui_kit::open_window(window_options(&spec), cx, move |window, cx| build(mode, window, cx));
+        let opening = gpui_kit::open_window(window_options(&spec), cx, move |window, cx| {
+            build(mode, window, cx)
+        });
         cx.spawn(async move |cx| {
             if opening.await.is_err() {
                 log::error!("the window did not open");
-                let _quit = cx.update(|cx| cx.quit());
+                cx.update(|cx| cx.quit());
             }
         })
         .detach();
@@ -82,7 +94,11 @@ pub struct Blank {
 }
 
 impl Render for Blank {
-    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
+    fn render(
+        &mut self,
+        _: &mut Window,
+        _: &mut gpui_kit::Context<Self>,
+    ) -> impl gpui_kit::IntoElement {
         use gpui_kit::{ParentElement as _, Styled as _, div};
         let p = self.theme.palette(self.mode);
         let m = self.theme.metrics;
@@ -107,9 +123,9 @@ mod tests {
 
     #[test]
     fn appearance_resolves() {
-        assert_eq!(mode_for(Appearance::Auto, true), Mode::Dark);
-        assert_eq!(mode_for(Appearance::Auto, false), Mode::Light);
-        assert_eq!(mode_for(Appearance::Light, true), Mode::Light);
-        assert_eq!(mode_for(Appearance::Dark, false), Mode::Dark);
+        assert_eq!(mode_for(Appearance::Auto, Mode::Dark), Mode::Dark);
+        assert_eq!(mode_for(Appearance::Auto, Mode::Light), Mode::Light);
+        assert_eq!(mode_for(Appearance::Light, Mode::Dark), Mode::Light);
+        assert_eq!(mode_for(Appearance::Dark, Mode::Light), Mode::Dark);
     }
 }

@@ -12,7 +12,9 @@ pub const ACCOUNT: &str = "X-Crewboard-Token";
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum KeychainError {
-    #[error("No Crewboard token in Keychain (service {SERVICE}). Save it with security add-generic-password.")]
+    #[error(
+        "No Crewboard token in Keychain (service {SERVICE}). Save it with security add-generic-password."
+    )]
     Missing,
     #[error("Keychain could not be read: {0}")]
     Unavailable(String),
@@ -30,7 +32,12 @@ pub fn read_token() -> Result<Token, KeychainError> {
     if !out.status.success() {
         return Err(KeychainError::Missing);
     }
-    let value = String::from_utf8(out.stdout).map_err(|_| KeychainError::Unavailable("token is not UTF-8".into()))?;
+    let value = String::from_utf8(out.stdout)
+        .map_err(|_| KeychainError::Unavailable("token is not UTF-8".into()))?;
     let value = value.trim();
-    if value.is_empty() { Err(KeychainError::Missing) } else { Ok(Token::new(value)) }
+    if value.is_empty() {
+        Err(KeychainError::Missing)
+    } else {
+        Ok(Token::new(value))
+    }
 }

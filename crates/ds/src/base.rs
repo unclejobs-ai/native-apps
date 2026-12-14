@@ -24,12 +24,30 @@ pub struct Step {
 }
 
 /// Type scale (CRITERIA §2): three heading sizes, body, row, label.
-pub const H1: Step = Step { size: scale::FS_TITLE, line: pending::LH_TITLE };
-pub const H2: Step = Step { size: pending::H2.0, line: pending::H2.1 };
-pub const H3: Step = Step { size: pending::H3.0, line: pending::H3.1 };
-pub const BODY: Step = Step { size: scale::FS_BODY, line: pending::LH_BODY };
-pub const ROW: Step = Step { size: scale::FS_META, line: scale::LH_META };
-pub const LABEL: Step = Step { size: scale::FS_LABEL, line: pending::LH_LABEL };
+pub const H1: Step = Step {
+    size: scale::FS_TITLE,
+    line: pending::LH_TITLE,
+};
+pub const H2: Step = Step {
+    size: pending::H2.0,
+    line: pending::H2.1,
+};
+pub const H3: Step = Step {
+    size: pending::H3.0,
+    line: pending::H3.1,
+};
+pub const BODY: Step = Step {
+    size: scale::FS_BODY,
+    line: pending::LH_BODY,
+};
+pub const ROW: Step = Step {
+    size: scale::FS_META,
+    line: scale::LH_META,
+};
+pub const LABEL: Step = Step {
+    size: scale::FS_LABEL,
+    line: pending::LH_LABEL,
+};
 
 pub const PILL: f32 = scale::R_PILL;
 pub const DOT: f32 = scale::STATUS_DOT_SIZE;
@@ -61,7 +79,11 @@ pub const QUIET_LIGHT: Palette = Palette {
     warning: light::STATUS_AMBER,
     danger: light::STATUS_CRIMSON,
     info: light::STATUS_COBALT,
-    mesh: [light::COPILOT_MESH_WARM.with_alpha(0.30), light::COPILOT_MESH_ROSE.with_alpha(0.22), light::COPILOT_MESH_VIOLET.with_alpha(0.20)],
+    mesh: [
+        light::COPILOT_MESH_WARM.with_alpha(0.30),
+        light::COPILOT_MESH_ROSE.with_alpha(0.22),
+        light::COPILOT_MESH_VIOLET.with_alpha(0.20),
+    ],
 };
 
 /// Quiet dark with the brick key accent.
@@ -83,5 +105,9 @@ pub const QUIET_DARK: Palette = Palette {
     warning: dark::STATUS_AMBER,
     danger: dark::STATUS_CRIMSON,
     info: dark::STATUS_COBALT,
-    mesh: [dark::COPILOT_MESH_WARM.with_alpha(0.24), dark::COPILOT_MESH_ROSE.with_alpha(0.16), dark::COPILOT_MESH_VIOLET.with_alpha(0.16)],
+    mesh: [
+        dark::COPILOT_MESH_WARM.with_alpha(0.24),
+        dark::COPILOT_MESH_ROSE.with_alpha(0.16),
+        dark::COPILOT_MESH_VIOLET.with_alpha(0.16),
+    ],
 };
